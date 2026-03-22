@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThreadAI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --text-light: #ffffff;
+            --accent: #8b5cf6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--gray-900);
+        }
+
+        /* =============== LANDING PAGE =============== */
+        .landing-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .landing-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(120deg, rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.25)),
+            url("{{ url_for('static', filename='img/hero-fashion.jpg') }}");
+            background-size: cover;
+            /* animation: drift 20s infinite alternate; */
+            z-index: -1;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translateX(0px);
+            }
+
+            100% {
+                transform: translateX(50px);
+            }
+        }
+
+        .landing-content {
+            text-align: center;
+            z-index: 2;
+            color: white;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .landing-title {
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.2);
+            letter-spacing: -1px;
+        }
+
+        .landing-subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            margin-bottom: 50px;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .landing-features {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+        }
+
+        .feature-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 24px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 16px 48px;
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            color: var(--primary);
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-decoration: none;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* =============== MAIN APP CONTAINER =============== */
+        .app-wrapper {
+            display: none;
+            min-height: 100vh;
+            background: var(--gray-50);
+            /* background-image: linear-gradient(120deg, rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.25)),  url("{{ url_for('static', filename='img/hero-fashion.jpg') }}"); */
+            background-size: cover;
+
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+
+        }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 10px;
+        }
+
+        .header-subtitle {
+            color: var(--gray-500);
+            font-size: 1.1rem;
+        }
+
+        /* =============== FORM WIZARD =============== */
+        .wizard-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            overflow: hidden;
+        }
+
+        .wizard-steps {
+            display: flex;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            overflow-x: auto;
+        }
+
+        .wizard-step {
+            flex: 1;
+            min-width: 120px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            color: var(--gray-500);
+            font-weight: 600;
+        }
+
+        .wizard-step.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+            background: var(--gray-100);
+        }
+
+        .wizard-step.completed {
+            color: var(--success);
+            border-bottom-color: var(--success);
+        }
+
+        .wizard-content {
+            padding: 40px;
+            min-height: 500px;
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+            padding: 8px 8px 8px 8px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* =============== FORM ELEMENTS =============== */
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* =============== FILE UPLOAD =============== */
+        .upload-zone {
+            border: 2px dashed var(--gray-300);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--gray-50);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .upload-zone input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 5px;
+        }
+
+        .upload-hint {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+
+        .file-preview {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .file-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* =============== GALLERY =============== */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--gray-100);
+        }
+
+        .gallery-item:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .gallery-item.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center top;
+        }
+
+        .gallery-preview {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            background: white;
+            display: none;
+        }
+
+        .gallery-preview img {
+            max-height: 70vh;
+            max-width: 40vw;
+            object-fit: contain;
+        }
+
+
+        /* =============== BUTTONS =============== */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            justify-content: flex-end;
+            object-position: center top;
+            /* keeps face visible */
+            transition: transform 0.25s ease;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        /* =============== MODAL =============== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--gray-900);
+        }
+
+        .modal-body {
+            margin-bottom: 30px;
+            color: var(--gray-700);
+            line-height: 1.6;
+        }
+
+        .prompt-text {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--gray-700);
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+
+        }
+
+        /* =============== LOADING =============== */
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--gray-200);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--gray-50);
+        }
+
+        .loading-page.active {
+            display: flex;
+        }
+
+        .loading-text {
+            margin-top: 30px;
+            font-size: 1.2rem;
+            color: var(--gray-700);
+            text-align: center;
+        }
+
+        /* =============== VALIDATION & REVIEW =============== */
+        .validation-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .validation-image {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .validation-image img {
+            width: 100%;
+            height: auto;
+        }
+
+        .validation-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .validation-textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            line-height: 1.4;
+        }
+
+        .validation-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* =============== RESPONSIVE =============== */
+        @media (max-width: 768px) {
+            .landing-title {
+                font-size: 2.5rem;
+            }
+
+            .landing-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .landing-features {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .validation-section {
+                grid-template-columns: 1fr;
+            }
+
+            .wizard-steps {
+                overflow-x: auto;
+            }
+
+            .wizard-step {
+                min-width: 100px;
+                font-size: 0.85rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* =============== SUCCESS STATE =============== */
+        .success-container {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-container.active {
+            display: flex;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--success);
+        }
+
+        .success-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 10px;
+        }
+
+        .success-subtitle {
+            color: var(--gray-600);
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+
+        .loading-update {
+            color: var(--primary);
+            font-weight: 600;
+            margin: 15px 0;
+            font-size: 0.95rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .validation-wrapper-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+
+        .version-slider {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 10px 4px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .version-thumb {
+            width: 90px;
+            height: 120px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            overflow: hidden;
+            opacity: 0.65;
+            transition: all 0.25s ease;
+        }
+
+        .version-thumb.active {
+            border-color: #2563eb;
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+
+        .version-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh
+        }
+
+        /* .app-wrapper{display:none;background:#f9fafb;min-height:100vh} */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px
+        }
+
+        .gallery-item {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            overflow: hidden
+        }
+
+        .gallery-item.selected {
+            border-color: #2563eb
+        }
+
+        /* .gallery-item img{width:100%;height:100%;object-fit:cover} */
+        button {
+            cursor: pointer
+        }
+
+        .hidden {
+            display: none
+        }
+
+        @media (max-width: 768px) {
+            .validation-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- LANDING PAGE -->
+    <div class="landing-container" id="landing">
+        <div class="landing-bg"></div>
+        <div class="landing-content">
+            <h1 class="landing-title">ThreadAI 🧵 </h1>
+            <p class="landing-subtitle">Transform your garments into stunning professional photoshoots</p>
+
+            <div class="landing-features">
+                <div class="feature-badge">
+                    <!-- <span></span> -->
+                    <span>AI-Powered Generation</span>
+                </div>
+                <div class="feature-badge">
+                    <!-- <span></span>/ -->
+                    <span>4K Upscaling</span>
+                </div>
+                <div class="feature-badge">
+                    <!-- <span></span> -->
+                    <span>E-commerce Ready</span>
+                </div>
+            </div>
+
+            <button class="cta-button" onclick="startApp()">Let's Go </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-wrapper" id="appWrapper">
+        <div class="app-container">
+            <div class="header">
+                <h1 class="header-title">ThreadAI 🧵 </h1>
+                <p class="header-subtitle">Step-by-step guide to create your perfect fashion photoshoot</p>
+            </div>
+
+            <div class="wizard-container">
+                <!-- Steps Navigation -->
+                <div class="wizard-steps">
+                    <div class="wizard-step active" onclick="goToStep(1)">
+                        <span>📸</span> Upload Garment
+                    </div>
+                    <div class="wizard-step" onclick="goToStep(2)">
+                        <span>🧑</span> Model & Scene
+                    </div>
+                    <div class="wizard-step" onclick="goToStep(3)">
+                        <span>🎬</span> Style Settings
+                    </div>
+                    <div class="wizard-step" onclick="goToStep(4)">
+                        <span>📝</span> Review Prompt
+                    </div>
+                    <div class="wizard-step" onclick="goToStep(5)">
+                        <span>✅</span> Generate
+                    </div>
+                </div>
+
+                <!-- Step 1: Upload Garment -->
+                <div class="step-content active" id="step1">
+                    <h2 style="margin-bottom: 20px; color: var(--gray-900);">Upload Your Garment</h2>
+
+                    <div class="form-group">
+                        <label class="form-label">Garment Image *</label>
+                        <div class="upload-zone" id="uploadZone">
+                            <div class="upload-icon">📷</div>
+                            <div class="upload-text">Click or drag garment image here</div>
+                            <div class="upload-hint">PNG, JPG or GIF (max 10MB)</div>
+                            <input type="file" id="garmentInput" accept="image/*" onchange="handleGarmentUpload(event)">
+                        </div>
+                        <div class="file-preview" id="garmentPreview" style="display: none;">
+                            <img id="garmentImg" alt="preview">
+                            <p style="margin-top: 10px; color: var(--success);">✓ Garment uploaded</p>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Garment Name *</label>
+                            <input type="text" class="form-input" id="garmentName"
+                                placeholder="e.g., Classy Cotton Summer Suit">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Garment Type *</label>
+                            <select class="form-select" id="garmentType">
+                                <option value="">Select type</option>
+                                <option value="Cotton T-Shirt">Cotton T-Shirt</option>
+                                <option value="Casual Dress">Casual Dress</option>
+                                <option value="Formal Blazer">Formal Blazer</option>
+                                <option value="Jeans">Jeans</option>
+                                <option value="Summer Suit">Summer Suit</option>
+                                <option value="Evening Gown">Evening Gown</option>
+                                <option value="Casual Shirt">Casual Shirt</option>
+                                <option value="Sports Wear">Sports Wear</option>
+                                <option value="Sports Wear">Indian Cotton Dress</option>
+                                <option value="Custom">Custom</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="goToStep(2)">Next Step →</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Model & Scene Selection -->
+                <div class="step-content" id="step2">
+                    <h2 style="margin-bottom: 20px; color: var(--gray-900);">Select Model & Background</h2>
+
+                    <div class="form-group">
+                        <label class="form-label">Choose Model *</label>
+                        <div class="gallery-grid" id="modelGallery">
+                            <p style="grid-column: 1/-1; color: var(--gray-500);">Loading models...</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Choose Background *</label>
+                        <div class="gallery-grid" id="bgGallery">
+                            <p style="grid-column: 1/-1; color: var(--gray-500);">Loading backgrounds...</p>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="goToStep(1)">← Previous</button>
+                        <button class="btn btn-primary" onclick="goToStep(3)">Next Step →</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Style Settings -->
+                <div class="step-content" id="step3">
+                    <h2 style="margin-bottom: 20px; color: var(--gray-900);">Photoshoot Style Settings</h2>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Pose *</label>
+                            <select class="form-select" id="pose">
+                                <option value="catalog">Catalog (Professional)</option>
+                                <option value="confident">Confident</option>
+                                <option value="relaxed">Relaxed</option>
+                                <option value="editorial_still">Editorial Still</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Mood *</label>
+                            <select class="form-select" id="mood">
+                                <option value="professional">Professional</option>
+                                <option value="editorial">Editorial</option>
+                                <option value="casual">Casual</option>
+                                <option value="lifestyle">Lifestyle</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Camera Angle *</label>
+                        <select class="form-select" id="cameraAngle">
+                            <option value="catalog">Catalog (Straight-On)</option>
+                            <option value="frontal">Frontal</option>
+                            <option value="studio">Studio</option>
+                            <option value="lifestyle">Lifestyle</option>
+                        </select>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="goToStep(2)">← Previous</button>
+                        <button class="btn btn-primary" onclick="goToStep(4)">Next Step →</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Review Prompt -->
+                <div class="step-content" id="step4">
+                    <h2 style="margin-bottom: 20px; color: var(--gray-900);">Review & Customize Prompt</h2>
+
+                    <div class="form-group">
+                        <label class="form-label">Generated Prompt</label>
+                        <div class="prompt-text" id="promptDisplay">Generating prompt...</div>
+                        <label class="form-label" style="margin-top: 20px;">Or Customize Your Prompt</label>
+                        <textarea class="validation-textarea" id="customPrompt"
+                            placeholder="Edit the prompt or write your own..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="goToStep(3)">← Previous</button>
+                        <button class="btn btn-primary" onclick="generateImage()">Generate Image 🚀</button>
+                    </div>
+                </div>
+
+                <!-- Step 5: Generation Result -->
+                <div class="step-content" id="step5">
+                    <!-- <h2 style="margin-bottom: 20px; color: var(--gray-900);">Generation in Progress</h2> -->
+                    <div style="text-align: center; padding: 60px 20px;">
+                        <div class="spinner"></div>
+                        <p class="loading-text">Generating your photoshoot...</p>
+                        <p class="loading-update" id="updateText">This may take a few minutes ⏳</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VALIDATION PAGE -->
+    <div class="app-wrapper" id="validationWrapper" style="display: none;">
+        <div class="app-container">
+            <div class="header">
+                <h1 class="header-title">Validate Your Generated Image</h1>
+                <p class="header-subtitle">Review your photoshoot and make any adjustments</p>
+            </div>
+
+            <div class="wizard-container">
+                <div class="wizard-content">
+                    <div class="validation-wrapper-inner">
+
+                        <!-- VERSION SLIDER (FULL WIDTH) -->
+                        <div class="version-slider" id="versionSlider"></div>
+                        
+                        <!-- MAIN CONTENT (2 COLUMNS) -->
+                        <div class="validation-section">
+                            <div>
+                                <h3 style="margin-bottom: 15px;">Generated Image</h3>
+                                <div class="validation-image">
+                                    <img id="validationImage" alt="generated">
+                                </div>
+                            </div>
+                        
+                            <div class="validation-controls">
+                                <h3 style="margin-bottom: 15px;">Customize Further</h3>
+                                <label class="form-label">Modify Prompt</label>
+                                <textarea class="validation-textarea" id="modifyPrompt"
+                                    placeholder="Make changes to the prompt and regenerate..."></textarea>
+                        
+                                <button class="btn btn-primary" onclick="regenerateImage()" style="width:100%;margin-top:12px;">
+                                    🔄 Regenerate Image
+                                </button>
+                            </div>
+                        </div>
+                        <div id="catalogSection" style="margin-top:40px; display:none;">
+                            <h3 style="margin-bottom:15px;">📚 Generated Catalogue</h3>
+                            <div id="catalogGrid" style="
+                                display:grid;
+                                grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+                                gap:20px;
+                            "></div>
+                        </div>
+                        
+                        </div>
+
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="goBack()">← Back</button>
+                        <button class="btn btn-primary" onclick="generateCatalog()" style="background:#8b5cf6;">
+                            📸 Generate Full Catalogue
+                        </button>
+                        <button class="btn btn-success" onclick="downloadImage()" style="width: auto;">✓ Download
+                            Image</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- HOVER PREVIEW OVERLAY -->
+    <div id="imagePreview" class="gallery-preview">
+        <img id="previewImg" />
+    </div>
+
+
+    <script>
+        /* =============== STATE MANAGEMENT =============== */
+        let appState = {
+            currentStep: 1,
+            garmentImage: null,
+            garmentName: '',
+            garmentType: '',
+            modelImage: null,
+            bgImage: null,
+            pose: 'catalog',
+            mood: 'professional',
+            cameraAngle: 'catalog',
+            generatedPrompt: '',
+            generatedImageUrl: null,
+            outputFilename: null,
+            imageVersions: [],
+            activeVersionIndex: 0
+        };
+
+        /* =============== INITIALIZATION =============== */
+        function startApp() {
+            document.getElementById('landing').style.display = 'none';
+            document.getElementById('appWrapper').style.display = 'block';
+            loadModelsAndBackgrounds();
+        }
+
+        /* =============== LOAD MODELS & BACKGROUNDS (BACKEND) =============== */
+        function loadModelsAndBackgrounds() {
+            fetch('/api/assets')
+                .then(res => res.json())
+                .then(data => {
+                    renderGallery('modelGallery', data.models, 'model', '/static/models/');
+                    renderGallery('bgGallery', data.backgrounds, 'bg', '/static/backgrounds/');
+                });
+        }
+
+        function renderGallery(containerId, images, type, basePath) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = images.map(img => `
+        <div class="gallery-item" onclick="selectImage('${type}', '${img}', this)">
+            <img src="${basePath}${img}" />
+        </div>
+    `).join('');
+        }
+
+        function selectImage(type, image, element) {
+            document
+                .querySelectorAll(`#${type === 'model' ? 'modelGallery' : 'bgGallery'} .gallery-item`)
+                .forEach(el => el.classList.remove('selected'));
+
+            element.classList.add('selected');
+
+            if (type === 'model') appState.modelImage = image;
+            else appState.bgImage = image;
+        }
+
+        /* =============== FILE UPLOAD (UNCHANGED & WORKING) =============== */
+        const uploadZone = document.getElementById('uploadZone');
+        const garmentInput = document.getElementById('garmentInput');
+
+        uploadZone.addEventListener('click', () => garmentInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                garmentInput.files = e.dataTransfer.files;
+                handleGarmentUpload({ target: garmentInput });
+            }
+        });
+
+        function handleGarmentUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            appState.garmentImage = file; // IMPORTANT: keep FILE object
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('garmentImg').src = e.target.result;
+                document.getElementById('garmentPreview').style.display = 'block';
+                uploadZone.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* =============== FORM NAVIGATION =============== */
+        function goToStep(step) {
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+
+            document.querySelectorAll('.wizard-step').forEach((el, idx) => {
+                el.classList.remove('active');
+                if (idx + 1 === step) el.classList.add('active');
+            });
+
+            if (step > 1) saveFormData();
+            if (step === 4) generatePrompt();
+
+            appState.currentStep = step;
+        }
+
+        function saveFormData() {
+            appState.garmentName = document.getElementById('garmentName').value;
+            appState.garmentType = document.getElementById('garmentType').value;
+            appState.pose = document.getElementById('pose').value;
+            appState.mood = document.getElementById('mood').value;
+            appState.cameraAngle = document.getElementById('cameraAngle').value;
+        }
+
+        /* =============== PROMPT GENERATION =============== */
+        function generatePrompt() {
+            saveFormData();
+
+            fetch("/api/generate-prompt", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    garment_name: appState.garmentName,
+                    garment_type: appState.garmentType,
+                    pose: appState.pose,
+                    mood: appState.mood,
+                    camera_angle: appState.cameraAngle
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    appState.generatedPrompt = data.prompt;
+                    document.getElementById("promptDisplay").textContent = data.prompt;
+                    document.getElementById("customPrompt").value = data.prompt;
+                });
+        }
+
+
+        /* =============== IMAGE GENERATION (BACKEND) =============== */
+        function generateImage(promptOverride = null) {
+            if (!validateStep4()) return;
+
+            goToStep(5);
+
+            const finalPrompt = promptOverride
+                ? promptOverride
+                : document.getElementById('customPrompt').value;
+
+            const formData = new FormData();
+            formData.append('garment', appState.garmentImage);
+            formData.append('garment_name', appState.garmentName);
+            formData.append('garment_type', appState.garmentType);
+            formData.append('model_image', appState.modelImage);
+            formData.append('bg_image', appState.bgImage);
+            formData.append('pose', appState.pose);
+            formData.append('mood', appState.mood);
+            formData.append('camera_angle', appState.cameraAngle);
+            formData.append('prompt', finalPrompt);
+            console.log("FINAL PROMPT SENT:", finalPrompt);
+
+            fetch('/api/generate', {
+                method: 'POST',
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    appState.generatedImageUrl = data.image_url;
+                    const newVersion = {
+                        id: appState.imageVersions.length + 1,
+                        image_url: data.image_url,
+                        prompt: appState.generatedPrompt
+                    };
+
+                    appState.imageVersions.push(newVersion);
+                    appState.activeVersionIndex = appState.imageVersions.length - 1;
+
+                    // If this is first generation → go to validation page
+                    if (document.getElementById('validationWrapper').style.display !== 'block') {
+                        renderVersionSlider();
+                        showValidationPage();
+                    } else {
+                        // Regenerate case
+                        document.getElementById('validationImage').src = data.image_url;
+                        hideRegenerateLoading();
+                    }
+                });
+        }
+
+        function validateStep4() {
+            if (!appState.garmentImage || !appState.modelImage || !appState.bgImage) {
+                alert('Please complete all previous steps');
+                return false;
+            }
+            return true;
+        }
+
+        /* =============== VALIDATION =============== */
+        function showValidationPage() {
+            document.getElementById('appWrapper').style.display = 'none';
+            document.getElementById('validationWrapper').style.display = 'block';
+            document.getElementById('validationImage').src = appState.generatedImageUrl;
+            document.getElementById('modifyPrompt').value = appState.generatedPrompt;
+        }
+
+        function regenerateImage() {
+            const editedPrompt = document.getElementById('modifyPrompt').value;
+
+            if (!editedPrompt || !editedPrompt.trim()) {
+                alert("Prompt cannot be empty");
+                return;
+            }
+
+            // appState.generatedPrompt = editedPrompt;
+            showRegenerateLoading();
+
+            fetch('/api/regenerate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    generated_image_url: appState.imageVersions[appState.activeVersionIndex].image_url,
+                    prompt: editedPrompt
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    appState.generatedImageUrl = data.image_url;
+                    document.getElementById('validationImage').src = data.image_url;
+                    const newVersion = {
+                        id: appState.imageVersions.length + 1,
+                        image_url: data.image_url,
+                        prompt: editedPrompt
+                    };
+
+                    appState.imageVersions.push(newVersion);
+                    appState.activeVersionIndex = appState.imageVersions.length - 1;
+
+                    renderVersionSlider();
+                    document.getElementById('validationImage').src = data.image_url;
+                    document.getElementById('modifyPrompt').value = editedPrompt;
+                    hideRegenerateLoading();
+                });
+        }
+
+function downloadImage() {
+    const version =
+        appState.imageVersions[appState.activeVersionIndex];
+
+    const imageUrl = version.image_url;
+
+    fetch(imageUrl)
+        .then(res => res.blob())
+        .then(blob => {
+            const blobUrl = window.URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = `fashion_version_${version.id}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(blobUrl);
+        })
+        .catch(() => {
+            alert("Download failed. Try right-click → Save Image As.");
+        });
+}
+
+        function goBack() {
+            document.getElementById('validationWrapper').style.display = 'none';
+            document.getElementById('appWrapper').style.display = 'block';
+            goToStep(4);
+        }
+
+        const previewBox = document.getElementById("imagePreview");
+        const previewImg = document.getElementById("previewImg");
+
+        const OFFSET = 20; // gap from cursor
+
+        document.addEventListener("mouseover", (e) => {
+            const img = e.target.closest(".gallery-item img");
+            if (!img) return;
+
+            previewImg.src = img.src;
+            previewBox.style.display = "block";
+        });
+
+        document.addEventListener("mousemove", (e) => {
+            if (previewBox.style.display !== "block") return;
+
+            const previewRect = previewBox.getBoundingClientRect();
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            let top = e.clientY + OFFSET;
+            let left = e.clientX + OFFSET;
+
+            // ⬇️ If preview goes off bottom → move ABOVE cursor
+            if (top + previewRect.height > viewportHeight) {
+                top = e.clientY - previewRect.height - OFFSET;
+            }
+
+            // ➡️ If preview goes off right → move LEFT of cursor
+            if (left + previewRect.width > viewportWidth) {
+                left = e.clientX - previewRect.width - OFFSET;
+            }
+
+            // 🛑 Safety clamp (never negative)
+            top = Math.max(OFFSET, top);
+            left = Math.max(OFFSET, left);
+
+            previewBox.style.top = `${top}px`;
+            previewBox.style.left = `${left}px`;
+        });
+
+        document.addEventListener("mouseout", (e) => {
+            if (e.target.closest(".gallery-item img")) {
+                previewBox.style.display = "none";
+            }
+        });
+
+        function showRegenerateLoading() {
+            const img = document.getElementById('validationImage');
+            const btn = document.querySelector('.validation-controls button');
+
+            img.style.opacity = '0.4';
+            btn.disabled = true;
+            btn.innerText = 'Regenerating...';
+        }
+
+        function hideRegenerateLoading() {
+            const img = document.getElementById('validationImage');
+            const btn = document.querySelector('.validation-controls button');
+
+            img.style.opacity = '1';
+            btn.disabled = false;
+            btn.innerText = '🔄 Regenerate Image';
+        }
+
+        function renderVersionSlider() {
+            const slider = document.getElementById('versionSlider');
+            slider.innerHTML = '';
+
+            appState.imageVersions.forEach((version, index) => {
+                const thumb = document.createElement('div');
+                thumb.className = 'version-thumb' +
+                    (index === appState.activeVersionIndex ? ' active' : '');
+
+                thumb.innerHTML = `<img src="${version.image_url}" />`;
+
+                thumb.onclick = () => selectVersion(index);
+
+                slider.appendChild(thumb);
+            });
+        }
+
+        function selectVersion(index) {
+            appState.activeVersionIndex = index;
+
+            const version = appState.imageVersions[index];
+
+            document.getElementById('validationImage').src = version.image_url;
+            document.getElementById('modifyPrompt').value = version.prompt;
+
+            renderVersionSlider();
+        }
+
+async function generateCatalog() {
+    const baseImage =
+        appState.imageVersions[appState.activeVersionIndex].image_url;
+
+    const btn = event.target;
+    btn.innerText = "Generating Catalogue...";
+    btn.disabled = true;
+
+    try {
+        const res = await fetch("/api/generate-catalog", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                base_image_url: baseImage
+            })
+        });
+
+        const data = await res.json();
+
+        renderCatalog(data);
+
+        document.getElementById("catalogSection").style.display = "block";
+
+    } catch (err) {
+        alert("Catalog generation failed");
+    }
+
+    btn.innerText = "📸 Generate Full Catalogue";
+    btn.disabled = false;
+}
+
+function renderCatalog(images) {
+    const container = document.getElementById("catalogGrid");
+    container.innerHTML = "";
+
+    Object.keys(images).forEach(key => {
+        const card = document.createElement("div");
+
+        card.innerHTML = `
+            <div style="border-radius:12px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.1)">
+                <img src="${images[key]}" style="width:100%; display:block;" />
+                <p style="text-align:center; padding:10px; font-weight:600;">
+                    ${key.toUpperCase()}
+                </p>
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+
+    </script>
+
+
+</body>
+
+</html>
